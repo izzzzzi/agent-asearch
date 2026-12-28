@@ -179,33 +179,33 @@ func matchClose(html string, start int, tag string) int {
 	return -1
 }
 
+var hiddenBlocks = [...]struct {
+	open string
+	end  *regexp.Regexp
+}{
+	{"<!--", regexp.MustCompile("-->")},
+	{"<script", regexp.MustCompile("</[sS][cC][rR][iI][pP][tT]")},
+	{"<style", regexp.MustCompile("</[sS][tT][yY][lL][eE]")},
+}
+
 func textContent(html string) string {
 	var b strings.Builder
 	inTag := false
+	blocks := hiddenBlocks
+scan:
 	for pos := 0; pos < len(html); pos++ {
 		if html[pos] == '<' {
-			// HTML comment
-			if pos+3 < len(html) && html[pos:pos+4] == "<!--" {
-				end := strings.Index(html[pos+4:], "-->")
-				if end >= 0 {
-					pos = pos + 4 + end + 2
+			for i, block := range blocks {
+				if block.end == nil || !strings.HasPrefix(html[pos:], block.open) {
 					continue
 				}
-			}
-			// Script/style blocks
-			low := strings.ToLower(html[pos:])
-			if strings.HasPrefix(low, "<script") || strings.HasPrefix(low, "<style") {
-				if strings.HasPrefix(html[pos:], "<script") || strings.HasPrefix(html[pos:], "<style") {
-					closeLow := "</script"
-					if strings.HasPrefix(html[pos:], "<style") {
-						closeLow = "</style"
-					}
-					ci := strings.Index(strings.ToLower(html[pos:]), closeLow)
-					if ci >= 0 {
-						pos = pos + ci + len(closeLow) - 1
-						continue
-					}
+				start := pos + len(block.open)
+				if end := block.end.FindStringIndex(html[start:]); end != nil {
+					pos = start + end[1] - 1
+					continue scan
 				}
+				// No closing marker remains, even if another opener follows.
+				blocks[i].end = nil
 			}
 			inTag = true
 			continue
