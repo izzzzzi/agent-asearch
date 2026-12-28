@@ -53,9 +53,25 @@ function buildTestBinary() {
 try {
   buildTestBinary();
 
-  const ver = run('node', ['bin/asearch.js', 'version']);
+  const ver = run('node', [pkg.bin.asearch, 'version']);
   const v = parseJson(ver.stdout);
   record('version', ver.status === 0 && v.ok === true && v.version === pkg.version, v.version);
+
+  if (process.platform !== 'win32' && run('/bin/sh', ['-c', 'command -p -v realpath']).status === 0) {
+    const installed = path.join(tmpDir, 'node_modules', pkg.name);
+    for (const file of ['package.json', 'scripts/install.js', pkg.bin.asearch, 'bin/cli.sh', 'bin/asearch.js']) {
+      const dest = path.join(installed, file);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.copyFileSync(path.join(root, file), dest);
+    }
+    fs.mkdirSync(path.join(stateDir, 'bin'), { recursive: true });
+    fs.copyFileSync(binPath, path.join(stateDir, 'bin', 'asearch'));
+    const install = run('node', [path.join(installed, 'scripts/install.js')]);
+    const link = path.join(tmpDir, 'npm link');
+    fs.symlinkSync(path.join(installed, pkg.bin.asearch), link);
+    const fast = run(link, ['version'], { env: { ASEARCH_BIN: '', PATH: '' } });
+    record('installed launcher without Node', install.status === 0 && fast.status === 0 && fast.stdout === ver.stdout);
+  }
 
   const help = run('node', ['bin/asearch.js', '--help']);
   const h = parseJson(help.stdout);

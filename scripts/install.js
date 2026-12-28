@@ -88,6 +88,27 @@ function extractArchive(tarball, tmpDir, binName) {
   return extracted;
 }
 
+// Only switch the npm-installed entry. Windows shims and source checkouts use Node.
+function installLauncher() {
+  const root = path.dirname(__dirname);
+  if (process.platform === 'win32' || path.basename(path.dirname(root)) !== 'node_modules'
+      || fs.existsSync(path.join(root, '.git'))) return;
+
+  const dir = path.join(root, 'bin');
+  const cli = path.join(dir, 'cli');
+  const shell = path.join(dir, 'cli.sh');
+  try {
+    if (!fs.lstatSync(dir).isDirectory() || !fs.lstatSync(cli).isFile()
+        || fs.readFileSync(cli, 'utf8') !== "#!/usr/bin/env node\nrequire('./asearch.js');\n"
+        || !fs.lstatSync(shell).isFile()) return;
+    fs.accessSync(shell, fs.constants.X_OK);
+    if (spawnSync('/bin/sh', ['-c', 'command -p realpath "$0"', cli]).status !== 0) return;
+    fs.renameSync(shell, cli);
+  } catch (err) {
+    console.warn(`[agent-asearch] keeping Node launcher: ${err.message}`);
+  }
+}
+
 async function install() {
   const plat = platformMap[process.platform];
   const arch = archMap[process.arch];
@@ -103,6 +124,7 @@ async function install() {
 
   const currentVersion = installedVersion(dest);
   if (currentVersion === VERSION) {
+    installLauncher();
     console.log(`[agent-asearch] binary already installed: ${dest}`);
     process.exit(0);
   }
@@ -122,6 +144,7 @@ async function install() {
     removeIfExists(dest);
     fs.renameSync(extracted, dest);
     fs.chmodSync(dest, 0o755);
+    installLauncher();
     console.log(`[agent-asearch] installed to ${dest}`);
   } catch (err) {
     console.error(`[agent-asearch] install failed: ${err.message}`);

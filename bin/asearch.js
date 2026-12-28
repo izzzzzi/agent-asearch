@@ -16,7 +16,9 @@ function getBinaryPath() {
   const ext = process.platform === 'win32' ? '.exe' : '';
 
   if (process.env.ASEARCH_BIN) {
-    if (executableExists(process.env.ASEARCH_BIN)) return process.env.ASEARCH_BIN;
+    // A bare filename passed to spawn would select a different binary from PATH.
+    const override = path.resolve(process.env.ASEARCH_BIN);
+    if (executableExists(override)) return override;
     console.error(`[asearch] ASEARCH_BIN does not point to an executable: ${process.env.ASEARCH_BIN}`);
     process.exit(1);
   }

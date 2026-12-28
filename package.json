@@ -19,7 +19,7 @@
     "youtube"
   ],
   "bin": {
-    "asearch": "bin/asearch.js"
+    "asearch": "bin/cli"
   },
   "scripts": {
     "test": "node scripts/smoke-test.js",
@@ -34,6 +34,8 @@
   },
   "files": [
     "bin/asearch.js",
+    "bin/cli",
+    "bin/cli.sh",
     "scripts",
     "README.md",
     "README.en.md",
