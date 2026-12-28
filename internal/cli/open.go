@@ -69,14 +69,19 @@ func newOpenCommand() *cobra.Command {
 
 			result, searchErr := search.Search(req)
 			if searchErr != nil {
-				_ = session.UpdateState(sid, "error")
+				if err := rec.Finish("error", 0); err != nil {
+					return writeError(cmd, "state_error", err.Error(), "")
+				}
 				return writeError(cmd, "search_error", searchErr.Error(), "run asearch doctor")
 			}
 
-			_ = session.UpdateTotal(sid, result.Total)
-			_ = session.UpdateState(sid, "ready")
-
 			if err := search.SaveResults(sid, result); err != nil {
+				if stateErr := rec.Finish("error", 0); stateErr != nil {
+					return writeError(cmd, "state_error", stateErr.Error(), "")
+				}
+				return writeError(cmd, "state_error", err.Error(), "")
+			}
+			if err := rec.Finish("ready", result.Total); err != nil {
 				return writeError(cmd, "state_error", err.Error(), "")
 			}
 

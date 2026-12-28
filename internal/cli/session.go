@@ -39,7 +39,7 @@ func newSessionListCommand() *cobra.Command {
 			}
 			sessions := session.List()
 			if sessions == nil {
-				sessions = []session.Record{}
+				return writeError(cmd, "session_error", "could not read session history", "check sessions.json for corruption or permission errors")
 			}
 			return writeJSON(cmd, map[string]any{
 				"ok":       true,
