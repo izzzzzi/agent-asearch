@@ -226,10 +226,6 @@ func (rc *RedditClient) SubredditInfo(name string) (*SubredditInfo, error) {
 
 func searchRedditAPI(query string, limit int) ([]Result, error) {
 	rc := NewRedditClient()
-	// Check connectivity
-	if _, err := rc.SubredditPosts("all", "hot", 1); err != nil {
-		return nil, err
-	}
 	var w postWrap
 	err := rc.get(fmt.Sprintf("/search.json?q=%s&limit=%d&sort=relevance&t=year",
 		url.QueryEscape(query), limit), &w)
