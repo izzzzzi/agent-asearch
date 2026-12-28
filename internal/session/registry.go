@@ -140,9 +140,9 @@ func load() (*registry, error) {
 	}
 	var reg registry
 	if err := json.Unmarshal(data, &reg); err != nil {
-		return &registry{}, nil
+		return nil, err
 	}
-	return &reg, nil
+	return &reg, reg.validateRecords(data)
 }
 
 func registryPath() string {

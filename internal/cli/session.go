@@ -82,18 +82,14 @@ func newSessionGcCommand() *cobra.Command {
 		Short: "Garbage-collect old closed sessions",
 		Args:  noPositionalArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			count := 0
-			sessions := session.List()
-			for _, s := range sessions {
-				if s.State == "closed" {
-					_ = session.Remove(s.SID)
-					count++
-				}
+			cleaned, total, err := session.CleanClosed()
+			if err != nil {
+				return writeError(cmd, "session_error", err.Error(), "")
 			}
 			return writeJSON(cmd, map[string]any{
 				"ok":      true,
-				"cleaned": count,
-				"total":   len(sessions),
+				"cleaned": cleaned,
+				"total":   total,
 			})
 		},
 	}
