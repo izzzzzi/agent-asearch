@@ -205,7 +205,7 @@ func readRegistry() ([]byte, error) {
 
 func decode(data []byte) (*registry, error) {
 	if data == nil {
-		return &registry{}, nil
+		return new(registry), nil
 	}
 	reg, err := parse(data)
 	if err != nil {
