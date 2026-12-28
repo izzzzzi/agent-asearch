@@ -98,13 +98,11 @@ asearch open --query "..." --source searxng
 
 ---
 
-## Web delegation chain
+## How `--source web` works
 
-`--source web` tries providers in order, first available wins:
+The built-in search tries SearXNG (if configured), DuckDuckGo, Wikipedia and Bing in sequence until it finds results.
 
-```
-SearXNG → DDG HTML → Wikipedia → Bing HTML → Tavily → Perplexity → Exa → Brave → Serper → ...
-```
+All configured web APIs run alongside it — Serper, Perplexity, SerpAPI, You, Firecrawl, Parallel, Brave and Exa. Each call may consume quota. Select Tavily separately with `--source tavily`. For duplicate URLs, provider priority determines which result survives regardless of response time.
 
 ---
 

@@ -61,13 +61,9 @@ asearch session close -s a1b2c3d4
 
 ## What open does
 
-`asearch open`:
+`asearch open` queries available providers from `--source` concurrently. It merges results in provider priority order, saves them locally for paginated reading and returns `sid`, `total` and `next_commands`.
 
-- parses `--source` and selects available search backends;
-- for `web`, tries in order: SearXNG → DDG HTML → Wikipedia → Bing HTML → API providers;
-- runs search in parallel across all selected sources;
-- saves results locally for paginated reading;
-- returns `sid`, `total`, and `next_commands`.
+For `web`, configured web APIs run alongside the built-in search, which tries SearXNG, DuckDuckGo, Wikipedia and Bing in sequence. Each API call can consume quota. Select Tavily with `--source tavily`.
 
 ## Sources
 

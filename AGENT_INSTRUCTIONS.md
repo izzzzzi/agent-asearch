@@ -60,7 +60,7 @@ asearch open --query "..." --source searxng
 | **Firecrawl** | `FIRECRAWL_API_KEY="fc-..."` | firecrawl.dev | 500/мес |
 | **Parallel** | `PARALLEL_API_KEY="..."` | parallel.ai | ✅ |
 
-После установки любого ключа `--source web` автоматически делегирует в него. Twitter (X) использует официальное API v2 — `--source twitter`.
+Для Tavily укажите `--source tavily`, для Twitter (X) — `--source twitter`.
 
 ---
 
@@ -68,7 +68,7 @@ asearch open --query "..." --source searxng
 
 | Команда | Описание |
 |---------|----------|
-| `asearch doctor` | Проверить все 16 провайдеров — какие готовы, какие нет |
+| `asearch doctor` | Проверить готовность провайдеров и инструментов |
 | `asearch open --query Q --source SRC` | Запустить поисковую сессию |
 | `asearch open --query Q -x` / `--cross-ref` | С перекрёстным поиском (tool by author) |
 | `asearch open --query Q --synth` | Inline результаты + промпт для синтеза агентом |
@@ -80,13 +80,11 @@ asearch open --query "..." --source searxng
 
 ---
 
-## Web delegation chain
+## Как работает `--source web`
 
-`--source web` пробует провайдеров по порядку, первый доступный используется:
+Встроенный поиск последовательно пробует SearXNG (если настроен), DuckDuckGo, Wikipedia и Bing до получения результатов.
 
-```
-SearXNG → Tavily → Perplexity → Exa → Brave → Serper → SerpAPI → You → Firecrawl → Parallel
-```
+Параллельно запускаются все настроенные веб-API — Serper, Perplexity, SerpAPI, You, Firecrawl, Parallel, Brave и Exa. Каждый вызов может расходовать квоту. При совпадении URL сохраняется результат провайдера с более высоким приоритетом независимо от скорости ответа.
 
 ---
 
