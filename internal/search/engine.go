@@ -1,8 +1,6 @@
 package search
 
 import (
-	"encoding/json"
-	"fmt"
 	"os"
 	"strings"
 	"time"
@@ -130,62 +128,6 @@ func Search(req SearchRequest) (*SearchResult, error) {
 		Total:   len(allResults),
 		Results: allResults,
 	}, nil
-}
-
-func SaveResults(sid string, result *SearchResult) error {
-	data, err := json.MarshalIndent(result, "", "  ")
-	if err != nil {
-		return err
-	}
-	p := resultsPath(sid)
-	if err := os.MkdirAll(resultsDir(), 0700); err != nil {
-		return err
-	}
-	return os.WriteFile(p, data, 0600)
-}
-
-func ReadResults(sid string, seq, limit int) ([]Result, int, error) {
-	p := resultsPath(sid)
-	data, err := os.ReadFile(p)
-	if err != nil {
-		return nil, 0, fmt.Errorf("results not found for session %s", sid)
-	}
-	var sr SearchResult
-	if err := json.Unmarshal(data, &sr); err != nil {
-		return nil, 0, err
-	}
-	total := sr.Total
-	if seq <= 0 {
-		seq = 1
-	}
-	start := seq - 1
-	if start >= len(sr.Results) {
-		return nil, total, nil
-	}
-	end := start + limit
-	if end > len(sr.Results) {
-		end = len(sr.Results)
-	}
-	return sr.Results[start:end], total, nil
-}
-
-func FilterResults(sid string, source Source) ([]Result, int, error) {
-	p := resultsPath(sid)
-	data, err := os.ReadFile(p)
-	if err != nil {
-		return nil, 0, fmt.Errorf("results not found for session %s", sid)
-	}
-	var sr SearchResult
-	if err := json.Unmarshal(data, &sr); err != nil {
-		return nil, 0, err
-	}
-	var filtered []Result
-	for _, r := range sr.Results {
-		if r.Source == source {
-			filtered = append(filtered, r)
-		}
-	}
-	return filtered, sr.Total, nil
 }
 
 func resultsDir() string {
