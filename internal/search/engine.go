@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -57,6 +59,32 @@ type Backend interface {
 	Available() bool
 }
 
+func searchBackends(backends []Backend, query string, limit int) []Result {
+	run := func(b Backend) []Result {
+		results, err := b.Search(query, limit)
+		if err != nil {
+			return nil
+		}
+		return results
+	}
+	if len(backends) == 1 {
+		return run(backends[0])
+	}
+
+	// Deduplication must follow backend priority, regardless of completion order.
+	batches := make([][]Result, len(backends))
+	var wg sync.WaitGroup
+	wg.Add(len(backends))
+	for i, b := range backends {
+		go func() {
+			defer wg.Done()
+			batches[i] = run(b)
+		}()
+	}
+	wg.Wait()
+	return slices.Concat(batches...)
+}
+
 func Search(req SearchRequest) (*SearchResult, error) {
 	if req.Timeout == 0 {
 		req.Timeout = 30 * time.Second
@@ -98,17 +126,7 @@ func Search(req SearchRequest) (*SearchResult, error) {
 		}
 	}
 
-	var allResults []Result
-	for _, b := range backends {
-		results, err := b.Search(req.Query, req.Limit)
-		if err != nil {
-			continue
-		}
-		allResults = append(allResults, results...)
-	}
-
-	// Deduplicate by normalized URL
-	allResults = deduplicate(allResults)
+	allResults := deduplicate(searchBackends(backends, req.Query, req.Limit))
 
 	// Re-number after dedup
 	for i := range allResults {

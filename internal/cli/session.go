@@ -105,7 +105,7 @@ func newPromptCommand() *cobra.Command {
 		Short: "Print agent usage instructions",
 		Args:  noPositionalArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			prompt := `You are using asearch — a multi-source search CLI for LLM agents (16 providers).
+			prompt := `You are using asearch — a multi-source search CLI for LLM agents.
 All operational commands return JSON with sid + next_commands.
 
 == QUICK START ==
@@ -148,8 +148,9 @@ API keys (pick any one, free tiers available):
   firecrawl   — export FIRECRAWL_API_KEY="fc-..."       (500 free/mo at firecrawl.dev)
   parallel    — export PARALLEL_API_KEY="..."           (free at parallel.ai)
 
-  After setting any key, --source web auto-delegates:
-  SearXNG → Tavily → Perplexity → Exa → Brave → Serper → SerpAPI → You → Firecrawl → Parallel
+  --source web runs configured web APIs alongside built-in search.
+  Each API may use quota. Select Tavily separately with --source tavily.
+  Built-in fallback order is SearXNG → DuckDuckGo → Wikipedia → Bing.
 
 Twitter/X (built-in, no install):
   asearch open --query "..." --source twitter  # anonymous guest API
@@ -201,7 +202,7 @@ func newDoctorCommand() *cobra.Command {
 				{Name: "firecrawl", Available: config.GetKey("firecrawl") != "", Tool: "firecrawl", Note: "JS-rendered scraping; set FIRECRAWL_API_KEY (500 free/month)"},
 				{Name: "parallel", Available: config.GetKey("parallel") != "", Tool: "parallel", Note: "Parallel.ai search; set PARALLEL_API_KEY"},
 				{Name: "jina", Available: true, Tool: "jina", Note: "URL-to-markdown reader; set JINA_API_KEY for higher rate limits (jina.ai)"},
-				{Name: "web", Available: true, Note: "DuckDuckGo Lite (auto-delegates to tavily/brave/exa if keys set)"},
+				{Name: "web", Available: true, Note: "Built-in search and configured web APIs run concurrently. Use --source tavily for Tavily."},
 				{Name: "reddit", Available: true, Note: "Reddit JSON API (browse/read/info); needs cookies from browser"},
 				{Name: "hn", Available: true, Note: "Algolia API"},
 				{Name: "github", Available: toolAvailable("gh"), Tool: "gh", Note: "GitHub CLI — repo search"},
