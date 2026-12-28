@@ -184,8 +184,8 @@ var hiddenBlocks = [...]struct {
 	end  *regexp.Regexp
 }{
 	{"<!--", regexp.MustCompile("-->")},
-	{"<script", regexp.MustCompile("(?i)</script")},
-	{"<style", regexp.MustCompile("(?i)</style")},
+	{"<script", regexp.MustCompile("</[sS][cC][rR][iI][pP][tT]")},
+	{"<style", regexp.MustCompile("</[sS][tT][yY][lL][eE]")},
 }
 
 func textContent(html string) string {

@@ -76,6 +76,8 @@ func TestTextContentBlocks(t *testing.T) {
 	for _, tt := range []struct{ html, want string }{
 		{"A<!-- x --><b>Текст</b> B", "A Текст B"},
 		{"A<script>İ</SCRIPT>B<style>K</Style>C", "A>B>C"},
+		{"A<script></ſcript>hidden</SCRIPT>B", "A>B"},
+		{"A<style></ſtyle>hidden</STYLE>B", "A>B"},
 		{"A<script>left<script>open", "A left open"},
 		{"A<style>left<style>open", "A left open"},
 		{"A<!-- missing <!-- end", "A"},
