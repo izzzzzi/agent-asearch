@@ -1,6 +1,7 @@
 package htmlq
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -68,6 +69,29 @@ func TestComment(t *testing.T) {
 	}
 	if results[0].Text != "visible" {
 		t.Errorf("expected 'visible', got '%s'", results[0].Text)
+	}
+}
+
+func TestTextContentBlocks(t *testing.T) {
+	for _, tt := range []struct{ html, want string }{
+		{"A<!-- x --><b>Текст</b> B", "A Текст B"},
+		{"A<script>İ</SCRIPT>B<style>K</Style>C", "A>B>C"},
+		{"A<script>left<script>open", "A left open"},
+		{"A<style>left<style>open", "A left open"},
+		{"A<!-- missing <!-- end", "A"},
+	} {
+		if got := textContent(tt.html); got != tt.want {
+			t.Errorf("textContent(%q) = %q, want %q", tt.html, got, tt.want)
+		}
+	}
+}
+
+func BenchmarkTextContent(b *testing.B) {
+	html := strings.Repeat("<b>Some</b> <span>Текст 123</span> ", 200)
+	b.ReportAllocs()
+	b.SetBytes(int64(len(html)))
+	for b.Loop() {
+		textContent(html)
 	}
 }
 
